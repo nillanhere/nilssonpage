@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nilssonhere – Windows 95</title>
+  <meta name="description" content="nilssonhere – en personlig 90-tals Windows-plats" />
+  <meta name="theme-color" content="#008080" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Tahoma:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal: #008080;
+      --gray: #c0c0c0;
+      --gray-dark: #808080;
+      --highlight: #ffffff;
+      --shadow: #000000;
+      --navy: #000080;
+      --desktop: #008080;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Tahoma', 'MS Sans Serif', Geneva, sans-serif;
+      font-size: 11px;
+      background: #000;
+      cursor: default;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* LOGIN */
+    #login-screen {
+      position: fixed; inset: 0;
+      background: var(--teal);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000;
+      transition: opacity 0.55s ease, visibility 0.55s;
+    }
+    #login-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .login-window {
+      width: min(340px, 92vw);
+      background: var(--gray);
+      border: 2px solid;
+      border-color: var(--highlight) var(--shadow) var(--shadow) var(--highlight);
+      box-shadow: 2px 2px 0 #000;
+      animation: loginPop 0.4s ease-out;
+    }
+    @keyframes loginPop {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .title-bar {
+      background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+      color: white;
+      padding: 3px 4px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-weight: bold; font-size: 11px; height: 20px;
+    }
+    .title-bar .title { display: flex; align-items: center; gap: 5px; }
+
+    .tb-btn {
+      width: 16px; height: 14px;
+      background: var(--gray);
+      border: 1px solid;
+      border-color: var(--highlight) var(--shadow) var(--shadow) var(--highlight);
+      font-size: 9px; line-height: 10px; text-align: center;
+      color: black; font-weight: bold; cursor: pointer; padding: 0;
+    }
+    .tb-btn:active { border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow); }
+
+    .login-body { padding: 16px 18px 14px; display: flex; gap: 14px; }
+    .login-icon {
+      width: 48px; height: 48px; flex-shrink: 0;
+      background: #000080;
+      border: 2px solid;
+      border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; color: white;
+    }
+    .login-fields { flex: 1; }
+    .login-fields label { display: block; margin-bottom: 2px; color: #000; }
+    .login-fields input {
+      width: 100%; padding: 3px 4px;
+      border: 2px solid;
+      border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+      background: white; font-family: inherit; font-size: 11px;
+      margin-bottom: 10px; outline: none;
+    }
+    .login-fields input:focus { background: #ffffcc; }
+
+    .login-buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 0 14px 12px; }
+
+    .win-btn {
+      min-width: 75px; padding: 4px 12px;
+      background: var(--gray);
+      border: 2px solid;
+      border-color: var(--highlight) var(--shadow) var(--shadow) var(--highlight);
+      font-family: inherit; font-size: 11px; cursor: pointer;
+      box-shadow: 1px 1px 0 #000;
+    }
+    .win-btn:active {
+      border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+      box-shadow: none; transform: translate(1px, 1px);
+    }
+    .win-btn.default { font-weight: bold; }
+
+    /* DESKTOP */
+    #desktop {
+      position: fixed; inset: 0;
+      background: var(--desktop);
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    #desktop.active { display: flex; }
+
+    .desktop-area { flex: 1; position: relative; padding: 12px; overflow: hidden; }
+
+    .desktop-icon {
+      width: 74px; text-align: center; cursor: pointer;
+      padding: 4px 2px; position: absolute;
+      color: white; text-shadow: 1px 1px 1px #000;
+      font-size: 11px; line-height: 1.2;
+    }
+    .desktop-icon.selected { background: rgba(0,0,128,0.35); outline: 1px dotted white; }
+    .icon-img {
+      width: 32px; height: 32px; margin: 0 auto 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; background: var(--gray);
+      border: 2px solid;
+      border-color: var(--highlight) var(--shadow) var(--shadow) var(--highlight);
+    }
+    .icon-label { word-break: break-word; max-width: 70px; margin: 0 auto; }
+
+    /* WINDOWS */
+    .window {
+      position: absolute; background: var(--gray);
+      border: 2px solid;
+      border-color: var(--highlight) var(--shadow) var(--shadow) var(--highlight);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+      min-width: 200px; min-height: 120px;
+      display: none; flex-direction: column; z-index: 10;
+    }
+    .window.open { display: flex; animation: winOpen 0.18s ease-out; }
+    @keyframes winOpen {
+      from { transform: scale(0.93); opacity: 0.75; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .window .title-bar { cursor: move; flex-shrink: 0; }
+    .window-content {
+      flex: 1; background: white;
+      border: 2px solid;
+      border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+      margin: 2px; padding: 10px 12px; overflow: auto;
+      font-size: 12px; line-height: 1.45; color: #000;
+    }
+    .window-content h2 { font-size: 14px; margin-bottom: 8px; color: #000080; }
+    .window-content p { margin-bottom: 8px; }
+    .window-content a { color: #000080; text-decoration: underline; }
+    .window-content a:hover { color: #0000ee; }
+    .window-content .quote {
+      font-style: italic; border-left: 3px solid #000080;
+      padding-left: 10px; margin: 12px 0; color: #222;
+    }
+    .link-list { list-style: none; margin-top: 8px; }
+    .link-list li { margin-bottom: 6px; }
+    .link-list a { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+
+    .status-bar {
+      height: 20px; background: var(--gray);
+      border-top: 1px solid var(--gray-dark);
+      display: flex; align-items: center; padding: 0 6px;
+      font-size: 10px; color: #333; flex-shrink: 0;
+    }
+
+    /* TASKBAR */
+    #taskbar {
+      height: 30px; background: var(--gray);
+      border-top: 2px solid var(--highlight);
+      display: flex; align-items: center; padding: 2px 4px; gap: 4px;
+      flex-shrink: 0; z-index: 50;
+    }
+    .start-btn {
+      height: 24px; padding: 0 8px 0 4px;
+      background: var(--gray);
+      border: 2px solid;
+      border-color: var(--highlight) var(--shadow) var(--shadow) var(--highlight);
+      display: flex; align-items: center; gap: 4px;
+      font-weight: bold; font-size: 11px; cursor: pointer;
+      box-shadow: 1px 1px 0 #000;
+    }
+    .start-btn:active {
+      border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+      box-shadow: none;
+    }
+    .start-btn .logo {
+      width: 16px; height: 16px;
+      background: linear-gradient(135deg, #f00 25%, #0f0 25%, #0f0 50%, #00f 50%, #00f 75%, #ff0 75%);
+      border: 1px solid #000; font-size: 9px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: bold;
+    }
+    .task-buttons { flex: 1; display: flex; gap: 3px; overflow: hidden; }
+    .task-btn {
+      height: 24px; min-width: 90px; max-width: 150px;
+      padding: 0 8px; background: var(--gray);
+      border: 2px solid;
+      border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+      font-size: 11px; text-align: left;
+      overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer;
+    }
+    .task-btn.active {
+      border-color: var(--highlight) var(--shadow) var(--shadow) var(--highlight);
+      background: #e0e0e0;
+    }
+    .tray {
+      display: flex; align-items: center; gap: 6px; height: 24px;
+      padding: 0 6px; border: 2px solid;
+      border-color: var(--shadow) var(--highlight) var(--highlight) var(--shadow);
+      background: var(--gray); font-size: 11px;
+    }
+    .tray-time { min-width: 48px; text-align: center; }
+    .tray-music { cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+    .tray-music.playing { color: #c00; animation: blink 1.2s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0.4; } }
+
+    /* START MENU */
+    #start-menu {
+      position: absolute; bottom: 30px; left: 2px; width: 200px;
+      background: var(--gray); border: 2px solid;
+      border-color: var(--highlight) var(--shadow) var(--shadow) var(--highlight);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+      display: none; z-index: 100; flex-direction: column;
+    }
+    #start-menu.open { display: flex; }
+    .start-menu-side {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 22px;
+      background: linear-gradient(180deg, #000080, #1084d0);
+      writing-mode: vertical-rl; transform: rotate(180deg);
+      color: white; font-weight: bold; font-size: 12px; letter-spacing: 2px;
+      display: flex; align-items: center; justify-content: center; padding: 8px 0;
+    }
+    .start-menu-items { margin-left: 22px; padding: 4px 0; }
+    .start-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 12px 6px 8px; cursor: pointer; font-size: 12px;
+    }
+    .start-item:hover { background: #000080; color: white; }
+    .start-item .si-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .start-separator {
+      height: 1px; background: var(--gray-dark); margin: 4px 8px 4px 30px;
+      border-bottom: 1px solid var(--highlight);
+    }
+
+    .crt {
+      position: fixed; inset: 0; pointer-events: none; z-index: 999;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+      opacity: 0.55;
+    }
+
+    #snow { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+
+    .toast {
+      position: absolute; bottom: 40px; right: 12px;
+      background: var(--gray); border: 2px solid;
+      border-color: var(--highlight) var(--shadow) var(--shadow) var(--highlight);
+      padding: 8px 12px; box-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+      z-index: 60; display: none; max-width: 220px; font-size: 11px;
+    }
+    .toast.show { display: block; animation: toastIn 0.3s ease; }
+    @keyframes toastIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @media (max-width: 500px) {
+      .desktop-icon { width: 64px; font-size: 10px; }
+      .window { min-width: 170px; left: 8px !important; right: 8px; width: auto !important; }
+      .task-btn { min-width: 70px; max-width: 110px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="crt" aria-hidden="true"></div>
+
+  <!-- LOGIN -->
+  <div id="login-screen">
+    <div class="login-window">
+      <div class="title-bar">
+        <div class="title"><span>💻</span> Välkommen till nilssonhere</div>
+        <div class="title-bar-controls">
+          <button class="tb-btn" title="Stäng" onclick="document.getElementById('login-screen').classList.add('hidden')">×</button>
+        </div>
+      </div>
+      <div class="login-body">
+        <div class="login-icon">🎄</div>
+        <div class="login-fields">
+          <label for="username">Användare:</label>
+          <input type="text" id="username" value="nilssonhere" readonly />
+          <label for="password">Lösenord:</label>
+          <input type="password" id="password" value="julmys" />
+        </div>
+      </div>
+      <div class="login-buttons">
+        <button class="win-btn default" id="loginBtn">OK</button>
+        <button class="win-btn" onclick="document.getElementById('login-screen').classList.add('hidden')">Avbryt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESKTOP -->
+  <div id="desktop">
+    <canvas id="snow"></canvas>
+    <div class="desktop-area" id="desktop-area">
+
+      <div class="desktop-icon" style="top:16px;left:16px;" data-window="about">
+        <div class="icon-img">📄</div>
+        <div class="icon-label">Om nilssonhere</div>
+      </div>
+      <div class="desktop-icon" style="top:100px;left:16px;" data-window="links">
+        <div class="icon-img">🌐</div>
+        <div class="icon-label">Mina länkar</div>
+      </div>
+      <div class="desktop-icon" style="top:184px;left:16px;" data-window="quote">
+        <div class="icon-img">💬</div>
+        <div class="icon-label">Citat</div>
+      </div>
+      <div class="desktop-icon" style="top:16px;left:100px;" data-window="music">
+        <div class="icon-img">🎵</div>
+        <div class="icon-label">Julmusik</div>
+      </div>
+      <div class="desktop-icon" style="top:100px;left:100px;" data-window="readme">
+        <div class="icon-img">📝</div>
+        <div class="icon-label">readme.txt</div>
+      </div>
+
+      <!-- Windows -->
+      <div class="window" id="win-about" style="top:60px;left:140px;width:320px;height:240px;">
+        <div class="title-bar">
+          <div class="title"><span>📄</span> Om nilssonhere</div>
+          <div class="title-bar-controls">
+            <button class="tb-btn" data-close="about">×</button>
+          </div>
+        </div>
+        <div class="window-content">
+          <h2>nilssonhere</h2>
+          <p>En stilla plats för dig som är precis som du är.</p>
+          <p>Det här är min personliga digitala plats – ingen företagshemsida, bara en mysig hörna på nätet.</p>
+          <p style="margin-top:12px;color:#555;font-size:11px;">© nilssonhere · 90-tals vibe</p>
+        </div>
+        <div class="status-bar">Redo</div>
+      </div>
+
+      <div class="window" id="win-links" style="top:80px;left:180px;width:300px;height:260px;">
+        <div class="title-bar">
+          <div class="title"><span>🌐</span> Mina länkar</div>
+          <div class="title-bar-controls">
+            <button class="tb-btn" data-close="links">×</button>
+          </div>
+        </div>
+        <div class="window-content">
+          <h2>Hitta mig här</h2>
+          <ul class="link-list">
+            <li><a href="https://twitch.tv/nilssonheere" target="_blank" rel="noopener">📺 Twitch – nilssonheere</a></li>
+            <li><a href="https://discord.gg/rCxTrfhFKX" target="_blank" rel="noopener">💬 Discord</a></li>
+            <li><a href="https://x.com/Nilssonhere" target="_blank" rel="noopener">🐦 X / Twitter</a></li>
+          </ul>
+          <p style="margin-top:14px;font-size:11px;color:#555;">Klicka för att öppna i ny flik.</p>
+        </div>
+        <div class="status-bar">3 länkar</div>
+      </div>
+
+      <div class="window" id="win-quote" style="top:100px;left:160px;width:310px;height:220px;">
+        <div class="title-bar">
+          <div class="title"><span>💬</span> Citat</div>
+          <div class="title-bar-controls">
+            <button class="tb-btn" data-close="quote">×</button>
+          </div>
+        </div>
+        <div class="window-content">
+          <div class="quote">
+            Våga vara dig själv – det är den enda versionen av dig som världen verkligen behöver.
+          </div>
+          <p style="text-align:right;font-size:11px;color:#555;">— nilssonhere</p>
+        </div>
+        <div class="status-bar">Personligt</div>
+      </div>
+
+      <div class="window" id="win-music" style="top:70px;left:200px;width:280px;height:200px;">
+        <div class="title-bar">
+          <div class="title"><span>🎵</span> Julmusik</div>
+          <div class="title-bar-controls">
+            <button class="tb-btn" data-close="music">×</button>
+          </div>
+        </div>
+        <div class="window-content">
+          <h2>🎄 Bakgrundsmusik</h2>
+          <p>Mjuk instrumental julmusik med piano.</p>
+          <p style="margin:12px 0;">
+            <button class="win-btn" id="playMusicBtn" style="min-width:90px;">▶ Spela</button>
+          </p>
+          <p style="font-size:10px;color:#666;">Lägg filen <code>music/christmas-piano.mp3</code> för att aktivera.</p>
+        </div>
+        <div class="status-bar" id="musicStatus">Stoppad</div>
+      </div>
+
+      <div class="window" id="win-readme" style="top:50px;left:120px;width:340px;height:280px;">
+        <div class="title-bar">
+          <div class="title"><span>📝</span> readme.txt – Anteckningar</div>
+          <div class="title-bar-controls">
+            <button class="tb-btn" data-close="readme">×</button>
+          </div>
+        </div>
+        <div class="window-content" style="font-family:'VT323',monospace;font-size:15px;background:#f8f8f0;">
+          <pre style="white-space:pre-wrap;margin:0;">nilssonhere v1.0
+
+Välkommen till min lilla
+Windows 95-hörna.
+
+Här finns:
+- Om mig
+- Länkar (Twitch, Discord, X)
+- Ett personligt citat
+- Julmusik (om du lagt in fil)
+
+Dubbelklicka på ikoner
+eller använd Start-menyn.
+
+God jul & ha det mysigt.</pre>
+        </div>
+        <div class="status-bar">readme.txt</div>
+      </div>
+
+      <div class="toast" id="toast">Välkommen in. Ha det mysigt 🎄</div>
+    </div>
+
+    <!-- START MENU -->
+    <div id="start-menu">
+      <div class="start-menu-side">nilssonhere</div>
+      <div class="start-menu-items">
+        <div class="start-item" data-window="about"><span class="si-icon">📄</span> Om nilssonhere</div>
+        <div class="start-item" data-window="links"><span class="si-icon">🌐</span> Mina länkar</div>
+        <div class="start-item" data-window="quote"><span class="si-icon">💬</span> Citat</div>
+        <div class="start-item" data-window="music"><span class="si-icon">🎵</span> Julmusik</div>
+        <div class="start-item" data-window="readme"><span class="si-icon">📝</span> readme.txt</div>
+        <div class="start-separator"></div>
+        <div class="start-item" id="shutdown"><span class="si-icon">🔌</span> Stäng av...</div>
+      </div>
+    </div>
+
+    <!-- TASKBAR -->
+    <div id="taskbar">
+      <button class="start-btn" id="startBtn">
+        <span class="logo">N</span> Start
+      </button>
+      <div class="task-buttons" id="taskButtons"></div>
+      <div class="tray">
+        <span class="tray-music" id="trayMusic" title="Musik">🎵</span>
+        <span class="tray-time" id="clock">00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" loop preload="none">
+    <source src="music/christmas-piano.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    const loginScreen = document.getElementById('login-screen');
+    const desktop = document.getElementById('desktop');
+    const loginBtn = document.getElementById('loginBtn');
+    const passwordInput = document.getElementById('password');
+
+    function doLogin() {
+      loginScreen.classList.add('hidden');
+      setTimeout(() => {
+        desktop.classList.add('active');
+        showToast();
+        startClock();
+        initSnow();
+      }, 480);
+    }
+    loginBtn.addEventListener('click', doLogin);
+    passwordInput.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    setTimeout(() => passwordInput.focus(), 280);
+
+    const openWindows = new Set();
+    let zCounter = 20;
+
+    function openWindow(id) {
+      const win = document.getElementById('win-' + id);
+      if (!win) return;
+      win.classList.add('open');
+      win.style.zIndex = ++zCounter;
+      openWindows.add(id);
+      updateTaskbar();
+      closeStartMenu();
+    }
+    function closeWindow(id) {
+      const win = document.getElementById('win-' + id);
+      if (!win) return;
+      win.classList.remove('open');
+      openWindows.delete(id);
+      updateTaskbar();
+    }
+    function focusWindow(id) {
+      const win = document.getElementById('win-' + id);
+      if (win && win.classList.contains('open')) {
+        win.style.zIndex = ++zCounter;
+        updateTaskbar();
+      }
+    }
+
+    document.querySelectorAll('.desktop-icon').forEach(icon => {
+      let lastTap = 0;
+      icon.addEventListener('click', () => {
+        const now = Date.now();
+        if (now - lastTap < 350) openWindow(icon.dataset.window);
+        lastTap = now;
+        document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+        icon.classList.add('selected');
+      });
+      icon.addEventListener('dblclick', () => openWindow(icon.dataset.window));
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', e => { e.stopPropagation(); closeWindow(btn.dataset.close); });
+    });
+
+    document.querySelectorAll('.window').forEach(win => {
+      win.addEventListener('mousedown', () => {
+        focusWindow(win.id.replace('win-', ''));
+      });
+    });
+
+    // Drag
+    document.querySelectorAll('.window .title-bar').forEach(bar => {
+      let dragging = false, sx, sy, ox, oy;
+      bar.addEventListener('mousedown', e => {
+        if (e.target.closest('.tb-btn')) return;
+        dragging = true;
+        const win = bar.parentElement;
+        sx = e.clientX; sy = e.clientY;
+        ox = win.offsetLeft; oy = win.offsetTop;
+        win.style.zIndex = ++zCounter;
+        function move(e) {
+          if (!dragging) return;
+          win.style.left = (ox + e.clientX - sx) + 'px';
+          win.style.top = (oy + e.clientY - sy) + 'px';
+        }
+        function up() {
+          dragging = false;
+          document.removeEventListener('mousemove', move);
+          document.removeEventListener('mouseup', up);
+        }
+        document.addEventListener('mousemove', move);
+        document.addEventListener('mouseup', up);
+      });
+    });
+
+    function updateTaskbar() {
+      const c = document.getElementById('taskButtons');
+      c.innerHTML = '';
+      const names = { about:'Om nilssonhere', links:'Mina länkar', quote:'Citat', music:'Julmusik', readme:'readme.txt' };
+      openWindows.forEach(id => {
+        const btn = document.createElement('button');
+        btn.className = 'task-btn active';
+        btn.textContent = names[id] || id;
+        btn.addEventListener('click', () => focusWindow(id));
+        c.appendChild(btn);
+      });
+    }
+
+    const startBtn = document.getElementById('startBtn');
+    const startMenu = document.getElementById('start-menu');
+    function closeStartMenu() { startMenu.classList.remove('open'); }
+    startBtn.addEventListener('click', e => { e.stopPropagation(); startMenu.classList.toggle('open'); });
+    document.addEventListener('click', e => {
+      if (!startMenu.contains(e.target) && e.target !== startBtn && !startBtn.contains(e.target)) closeStartMenu();
+    });
+    document.querySelectorAll('.start-item[data-window]').forEach(item => {
+      item.addEventListener('click', () => openWindow(item.dataset.window));
+    });
+    document.getElementById('shutdown').addEventListener('click', () => {
+      closeStartMenu();
+      if (confirm('Vill du verkligen stänga av nilssonhere?')) {
+        desktop.classList.remove('active');
+        loginScreen.classList.remove('hidden');
+        openWindows.clear();
+        updateTaskbar();
+        document.querySelectorAll('.window').forEach(w => w.classList.remove('open'));
+      }
+    });
+
+    function startClock() {
+      const el = document.getElementById('clock');
+      function tick() {
+        el.textContent = new Date().toLocaleTimeString('sv-SE', { hour:'2-digit', minute:'2-digit' });
+      }
+      tick(); setInterval(tick, 10000);
+    }
+
+    const audio = document.getElementById('bgMusic');
+    const playBtn = document.getElementById('playMusicBtn');
+    const trayMusic = document.getElementById('trayMusic');
+    const musicStatus = document.getElementById('musicStatus');
+    let isPlaying = false;
+    async function toggleMusic() {
+      try {
+        if (isPlaying) {
+          audio.pause(); isPlaying = false;
+          playBtn.textContent = '▶ Spela';
+          trayMusic.classList.remove('playing');
+          musicStatus.textContent = 'Stoppad';
+        } else {
+          await audio.play(); isPlaying = true;
+          playBtn.textContent = '❚❚ Pausa';
+          trayMusic.classList.add('playing');
+          musicStatus.textContent = 'Spelar...';
+        }
+      } catch (err) {
+        musicStatus.textContent = 'Ingen ljudfil';
+        alert('Lägg music/christmas-piano.mp3 för att spela musik.');
+      }
+    }
+    playBtn.addEventListener('click', toggleMusic);
+    trayMusic.addEventListener('click', toggleMusic);
+
+    function showToast() {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3500);
+    }
+
+    function initSnow() {
+      const canvas = document.getElementById('snow');
+      const ctx = canvas.getContext('2d');
+      let w, h, flakes = [];
+      const COUNT = 35;
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight - 30;
+      }
+      function create() {
+        return { x: Math.random()*w, y: Math.random()*h - h, r: Math.random()*1.8+0.5, s: Math.random()*0.5+0.2, d: Math.random()*0.3-0.15, o: Math.random()*0.4+0.2 };
+      }
+      function init() { resize(); flakes = Array.from({length:COUNT}, create); }
+      function draw() {
+        ctx.clearRect(0,0,w,h);
+        flakes.forEach(f => {
+          f.y += f.s; f.x += f.d;
+          if (f.y > h) { f.y = -5; f.x = Math.random()*w; }
+          if (f.x > w) f.x = 0; if (f.x < 0) f.x = w;
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+          ctx.fillStyle = `rgba(255,255,255,${f.o})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', resize);
+      init(); draw();
+    }
+  </script>
+</body>
+</html>
