@@ -3,15 +3,19 @@
 Personlig hemsida som känns som en 90-tals Windows-dator.
 
 ## Funktioner
-- Login-skärm med animation
+- Login-skärm
 - Desktop med ikoner (dubbelklicka)
-- Klassiska fönster som går att dra
-- Start-meny + taskbar med klocka
-- Subtila snöflingor + CRT-känsla
-- Julmusik (lägg till egen fil)
+- Dragbara fönster
+- Start-meny + taskbar
+- Flappy Bird-spel
+- Snö + CRT-effekt
 
-## Musik
-Lägg en fil som: `music/christmas-piano.mp3`
+## Uppdatera enkelt
+1. Öppna `index.html` i en textredigerare
+2. Ändra texter i fönstren (Om mig, citat, länkar)
+3. Ladda upp den nya filen till GitHub Pages / Cloudflare Pages
 
-## Hosting
-Se instruktionerna som följer med (GitHub Pages / Cloudflare Pages = 0 kr).
+Ingen byggprocess behövs – bara en HTML-fil.
+
+## Hosting (0 kr)
+Se tidigare instruktioner: GitHub Pages eller Cloudflare Pages.
